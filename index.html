@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chúc Mừng Năm Mới 10B1</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  height:100%;
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+body{
+  background:radial-gradient(circle at top,#ffcc00,#9b0000 65%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+/* PHÁO HOA */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* CARD */
+.card{
+  position:relative;
+  z-index:1;
+  width:90%;
+  max-width:1100px;
+  background:rgba(0,0,0,0.72);
+  padding:60px 70px;
+  border-radius:26px;
+  text-align:center;
+  box-shadow:
+    0 0 60px rgba(255,215,0,.6),
+    0 0 120px rgba(255,0,0,.4);
+}
+
+/* TIÊU ĐỀ */
+h1{
+  margin:0 0 10px;
+  color:#ffd700;
+  font-size:clamp(44px,6vw,72px);
+  text-shadow:0 0 20px rgba(255,215,0,1);
+}
+h2{
+  margin:0 0 30px;
+  color:#ffd700;
+  font-size:clamp(30px,4vw,46px);
+  text-shadow:0 0 16px rgba(255,215,0,.9);
+}
+
+/* NỘI DUNG */
+.glow{
+  color:#fffaf0;
+  font-size:clamp(22px,2.8vw,32px);
+  line-height:1.9;
+  margin:22px 0;
+  text-shadow:
+    0 0 10px rgba(255,255,255,.7),
+    0 0 25px rgba(255,215,0,.35);
+}
+
+/* NĂM */
+.year{
+  margin-top:30px;
+  font-size:clamp(38px,5vw,58px);
+  color:#ffd700;
+  font-weight:bold;
+  text-shadow:0 0 20px rgba(255,215,0,1);
+}
+
+/* THÔNG BÁO NHẠC */
+.music-hint{
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  z-index:5;
+  padding:10px 18px;
+  background:rgba(0,0,0,.55);
+  color:#ffd700;
+  font-size:15px;
+  border-radius:30px;
+  box-shadow:
+    0 0 10px rgba(255,215,0,.5),
+    0 0 20px rgba(255,0,0,.3);
+  opacity:0;
+  animation:fadeHint 6s ease forwards;
+}
+
+@keyframes fadeHint{
+  0%{opacity:0;transform:translateY(10px)}
+  10%{opacity:1;transform:translateY(0)}
+  80%{opacity:1}
+  100%{opacity:0}
+}
+
+/* MOBILE */
+@media(max-width:600px){
+  .card{padding:30px 22px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 NHẠC -->
+<audio id="music" autoplay loop muted playsinline>
+  <source src="nhac.mp3" type="audio/mpeg">
+</audio>
+
+<div class="music-hint" id="musicHint">🎵 Nhạc đang phát</div>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card">
+  <h1>🎉 Chúc Mừng Năm Mới 🎉</h1>
+  <h2>Tập thể lớp 10B1</h2>
+
+  <p class="glow">
+    Nhân dịp năm mới, tập thể lớp 10B1 xin kính chúc quý thầy cô
+    luôn mạnh khỏe, hạnh phúc và tràn đầy nhiệt huyết để tiếp tục
+    dìu dắt chúng em trên con đường chinh phục tri thức.
+  </p>
+
+  <p class="glow">
+    Chúc tập thể lớp 10B1 luôn đoàn kết, chăm ngoan, học giỏi,
+    cùng nhau tạo nên một năm mới thật rực rỡ, nhiều kỷ niệm đẹp
+    và gặt hái thật nhiều thành công.
+  </p>
+
+  <p class="glow">💖 iu 10B1 nhều 🥰💓</p>
+
+  <div class="year">✨ 2026 ✨</div>
+</div>
+
+<script>
+/* ===== NHẠC ===== */
+const music=document.getElementById("music");
+window.addEventListener("load",()=>{
+  music.play().catch(()=>{});
+});
+["click","touchstart","keydown","scroll"].forEach(e=>{
+  document.addEventListener(e,()=>{
+    if(music.muted){
+      music.muted=false;
+      music.volume=1;
+      music.play().catch(()=>{});
+    }
+  },{once:true});
+});
+
+/* ===== PHÁO HOA ===== */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+function resize(){
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+}
+resize();
+addEventListener("resize",resize);
+
+const colors=["#ffd700","#ff595e","#ffca3a","#8ac926","#1982c4","#ff99c8"];
+let fireworks=[];
+
+class Firework{
+  constructor(x,y){
+    this.p=[];
+    this.color=colors[Math.floor(Math.random()*colors.length)];
+    for(let i=0;i<70;i++){
+      this.p.push({
+        x,y,
+        a:Math.random()*Math.PI*2,
+        s:Math.random()*6+2,
+        o:1
+      });
+    }
+  }
+  update(){
+    this.p.forEach(e=>{
+      e.x+=Math.cos(e.a)*e.s;
+      e.y+=Math.sin(e.a)*e.s;
+      e.o-=0.015;
+    });
+  }
+  draw(){
+    this.p.forEach(e=>{
+      if(e.o>0){
+        ctx.globalAlpha=e.o;
+        ctx.fillStyle=this.color;
+        ctx.beginPath();
+        ctx.arc(e.x,e.y,2.2,0,Math.PI*2);
+        ctx.fill();
+      }
+    });
+    ctx.globalAlpha=1;
+  }
+}
+
+function animate(){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  if(Math.random()<0.07){
+    fireworks.push(new Firework(
+      Math.random()*canvas.width,
+      Math.random()*canvas.height*0.5
+    ));
+  }
+
+  fireworks.forEach((f,i)=>{
+    f.update();
+    f.draw();
+    if(f.p[0].o<=0)fireworks.splice(i,1);
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
